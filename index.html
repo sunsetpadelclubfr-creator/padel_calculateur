@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculateur de points Padel - Tournoi FFT 2025</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Police Google (optionnelle) -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-gradient-start: #ff9a9e;
+      --bg-gradient-mid: #fad0c4;
+      --bg-gradient-end: #fbc2eb;
+      --card-bg: #ffffff;
+      --card-border: rgba(255, 255, 255, 0.6);
+      --accent: #ff7e5f;
+      --accent-soft: rgba(255, 126, 95, 0.12);
+      --accent-strong: #ff5a3c;
+      --text-main: #243b53;
+      --text-muted: #6c7a89;
+      --shadow-soft: 0 24px 40px rgba(15, 23, 42, 0.16);
+      --radius-xl: 24px;
+      --radius-full: 999px;
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-mid), var(--bg-gradient-end));
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 247, 240, 0.98));
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--card-border);
+      padding: 24px 24px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0 0, rgba(255, 165, 150, 0.18), transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(252, 215, 236, 0.26), transparent 60%);
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: var(--radius-full);
+      padding: 4px 12px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 0 4px rgba(255, 90, 60, 0.35);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .field label {
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      border-radius: var(--radius-full);
+      padding: 2px 8px;
+    }
+
+    .field small {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-chip {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    .btn-chip span.badge-small {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .btn-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-chip.active {
+      border-color: var(--accent-strong);
+      background: linear-gradient(
+        135deg,
+        rgba(255, 154, 158, 0.95),
+        rgba(250, 208, 196, 0.95)
+      );
+      color: #1f2933;
+    }
+
+    .btn-chip.active::before {
+      content: "●";
+      font-size: 9px;
+    }
+
+    .result-card {
+      margin-top: 20px;
+      border-radius: 20px;
+      padding: 16px 18px;
+      background: radial-gradient(circle at top left, rgba(255, 209, 163, 0.3), rgba(255, 255, 255, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .result-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .result-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-value {
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .result-value span.points {
+      font-size: 28px;
+      color: var(--accent-strong);
+    }
+
+    .result-extra {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-main);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .card-secondary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-secondary-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .badge-soft {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-muted);
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .table-wrapper {
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.92);
+      overflow: hidden;
+      max-height: 390px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-header-strip {
+      padding: 8px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent-strong);
+      background: linear-gradient(90deg, rgba(255, 157, 129, 0.18), rgba(255, 222, 200, 0.45));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .table-scroll {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 360px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    thead th {
+      background: rgba(249, 250, 251, 0.95);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 8px 8px;
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+      text-align: center;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(249, 250, 251, 0.6);
+    }
+
+    tbody tr.highlight td {
+      background: rgba(255, 176, 139, 0.14);
+      font-weight: 600;
+      color: var(--accent-strong);
+    }
+
+    .col-rank {
+      text-align: left;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .legend {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .legend-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: rgba(255, 176, 139, 0.5);
+      border: 1px solid rgba(248, 113, 113, 0.8);
+    }
+
+    .ribbon {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.2));
+      color: #0f766e;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .ribbon {
+        top: 16px;
+        right: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT CARD: CALCULATEUR 3 CLICS -->
+    <section class="card">
+      <div class="ribbon">Barèmes FFT 2025</div>
+
+      <header class="card-header">
+        <div class="chip">
+          <span class="chip-dot"></span>
+          <span>Calculateur de points – Tournoi</span>
+        </div>
+        <h1>Calcule tes points FFT en 3 clics</h1>
+        <p class="subtitle">
+          1. Choisis le tournoi, 2. le nombre d’équipes, 3. ton rang final.
+        </p>
+      </header>
+
+      <div class="form-grid">
+        <!-- Étape 1 : Catégorie -->
+        <div class="field">
+          <label>
+            <span>Catégorie de tournoi</span>
+            <span class="step-badge">Étape 1 / 3</span>
+          </label>
+          <div class="btn-group" id="tournamentButtons">
+            <button type="button" class="btn-chip btn-category" data-tournament="P25">
+              P25 <span class="badge-small">Débuter</span>
+            </button>
+            <button type="button" class="btn-chip btn-category active" data-tournament="P100">
+              P100 <span class="badge-small">Intermédiaire</span>
+            </button>
+            <button type="button" class="btn-chip btn-category" data-tournament="P250">
+              P250 <span class="badge-small">Confirmé</span>
+            </button>
+            <button type="button" class="btn-chip btn-category" data-tournament="P500">
+              P500 <span class="badge-small">Avancé</span>
+            </button>
+            <button type="button" class="btn-chip btn-category" data-tournament="P1000">
+              P1000 <span class="badge-small">Élite</span>
+            </button>
+            <button type="button" class="btn-chip btn-category" data-tournament="P1500">
+              P1500 <span class="badge-small">Très haut niveau</span>
+            </button>
+            <button type="button" class="btn-chip btn-category" data-tournament="P2000">
+              P2000 <span class="badge-small">Sommet</span>
+            </button>
+          </div>
+          <small>P50 n’est pas encore officiel : il n’est donc pas inclus ici.</small>
+        </div>
+
+        <!-- Étape 2 : Nombre d'équipes -->
+        <div class="field">
+          <label>
+            <span>Nombre d’équipes</span>
+            <span class="step-badge">Étape 2 / 3</span>
+          </label>
+          <div class="btn-group" id="teamsButtons"></div>
+          <small>Choisis la tranche correspondant au nombre de paires engagées.</small>
+        </div>
+
+        <!-- Étape 3 : Rang -->
+        <div class="field">
+          <label>
+            <span>Rang final</span>
+            <span class="step-badge">Étape 3 / 3</span>
+          </label>
+          <div class="btn-group" id="rankButtons"></div>
+          <small id="rankHelper">
+            Sélectionne d’abord le nombre d’équipes pour voir les rangs possibles.
+          </small>
+        </div>
+
+        <div class="field">
+          <label>&nbsp;</label>
+          <small>
+            Le bloc de droite affiche la grille complète pour la catégorie sélectionnée.
+          </small>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-main">
+          <div class="result-label">Points gagnés sur ce tournoi</div>
+          <div class="result-value">
+            <span id="pointsValue" class="points">0</span>
+            <span>points FFT</span>
+          </div>
+          <div class="result-extra" id="resultDetail">
+            Complète les 3 étapes pour afficher le résultat.
+          </div>
+        </div>
+        <div class="pill" id="summaryPill">
+          –
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT CARD: TABLE / BARÈME -->
+    <section class="card">
+      <header class="card-secondary-header">
+        <div>
+          <h2 id="tableTitle">Barème complet – P100</h2>
+          <p class="helper-text" id="tableSubtitle">
+            Tableau de répartition des points selon le résultat et la taille du tableau.
+          </p>
+        </div>
+        <div class="badge-soft" id="pairRangeBadge">
+          Taille du tableau
+        </div>
+      </header>
+
+      <div class="table-wrapper">
+        <div class="table-header-strip" id="columnHeaderStrip">
+          Colonnes = tranches de paires • Lignes = rangs finaux
+        </div>
+        <div class="table-scroll">
+          <table id="pointsTable"></table>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-tag">
+          <span class="legend-color"></span>
+          <span>Ligne correspondant au rang sélectionné</span>
+        </div>
+        <span>Les cellules vides équivalent à 0 point pour cette configuration.</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Colonnes communes : 4–8, 9–12, ... 29–32+
+    const COLUMNS_7 = [
+      { label: "4 à 8 équipes",   min: 4,  max: 8  },
+      { label: "9 à 12 équipes",  min: 9,  max: 12 },
+      { label: "13 à 16 équipes", min: 13, max: 16 },
+      { label: "17 à 20 équipes", min: 17, max: 20 },
+      { label: "21 à 24 équipes", min: 21, max: 24 },
+      { label: "25 à 28 équipes", min: 25, max: 28 },
+      { label: "29 à 32 équipes et +", min: 29, max: 999 }
+    ];
+
+    // ---------------- P25 (saison 2025) ----------------
+    const P25_ROWS = [
+      [25, 25, 25, 25, 25, 25, 25], // 1
+      [15, 17, 18, 20, 20, 21, 23], // 2
+      [12, 15, 16, 18, 19, 19, 21], // 3
+      [9, 13, 15, 17, 18, 18, 19],  // 4
+      [6, 11, 14, 16, 17, 17, 18],  // 5
+      [4, 9, 13, 15, 16, 16, 17],   // 6
+      [2, 7, 12, 14, 15, 15, 16],   // 7
+      [1, 5, 11, 13, 14, 14, 15],   // 8
+      [0, 4, 10, 12, 13, 13, 14],   // 9
+      [0, 3, 9, 11, 12, 12, 13],    // 10
+      [0, 2, 7, 10, 11, 11, 12],    // 11
+      [0, 1, 5, 9, 10, 10, 11],     // 12
+      [0, 0, 4, 8, 9, 9, 10],       // 13
+      [0, 0, 3, 7, 8, 8, 9],        // 14
+      [0, 0, 2, 6, 7, 7, 8],        // 15
+      [0, 0, 1, 5, 6, 6, 7],        // 16
+      [0, 0, 0, 4, 5, 5, 6],        // 17
+      [0, 0, 0, 3, 4, 4, 5],        // 18
+      [0, 0, 0, 2, 3, 3, 4],        // 19
+      [0, 0, 0, 1, 2, 2, 3],        // 20
+      [0, 0, 0, 0, 1, 1, 2],        // 21
+      [0, 0, 0, 0, 1, 1, 1],        // 22
+      [0, 0, 0, 0, 1, 1, 1],        // 23
+      [0, 0, 0, 0, 1, 1, 1],        // 24
+      [0, 0, 0, 0, 0, 1, 1],        // 25
+      [0, 0, 0, 0, 0, 1, 1],        // 26
+      [0, 0, 0, 0, 0, 1, 1],        // 27
+      [0, 0, 0, 0, 0, 1, 1],        // 28
+      [0, 0, 0, 0, 0, 0, 1],        // 29
+      [0, 0, 0, 0, 0, 0, 1],        // 30
+      [0, 0, 0, 0, 0, 0, 1],        // 31
+      [0, 0, 0, 0, 0, 0, 1]         // 32+
+    ];
+
+    // ---------------- P100 (saison 2025) ----------------
+    const P100_ROWS = [
+      [100,100,100,100,100,100,100],
+      [60,65,70,75,75,80,80],
+      [50,55,60,65,70,75,75],
+      [40,50,55,60,65,70,72],
+      [25,35,45,55,60,65,70],
+      [20,25,40,50,55,60,65],
+      [5,20,35,45,50,55,63],
+      [1,15,30,40,47,53,60],
+      [0,10,25,35,43,50,58],
+      [0,5,21,30,40,48,55],
+      [0,3,18,25,37,45,53],
+      [0,1,15,23,33,43,50],
+      [0,0,10,20,30,40,48],
+      [0,0,5,18,28,38,45],
+      [0,0,3,15,25,35,43],
+      [0,0,1,12,23,33,40],
+      [0,0,0,10,20,30,38],
+      [0,0,0,5,18,28,35],
+      [0,0,0,3,15,25,33],
+      [0,0,0,1,12,23,30],
+      [0,0,0,0,10,20,28],
+      [0,0,0,0,5,18,25],
+      [0,0,0,0,3,15,23],
+      [0,0,0,0,1,12,20],
+      [0,0,0,0,0,10,18],
+      [0,0,0,0,0,5,15],
+      [0,0,0,0,0,3,12],
+      [0,0,0,0,0,1,10],
+      [0,0,0,0,0,0,8],
+      [0,0,0,0,0,0,5],
+      [0,0,0,0,0,0,3],
+      [0,0,0,0,0,0,1]
+    ];
+
+    // ---------------- P250 (saison 2025) ----------------
+    const P250_ROWS = [
+      [250,250,250,250,250,250,250], // 1
+      [150,163,175,188,188,200,200], // 2
+      [125,138,150,163,175,188,188], // 3
+      [100,125,138,150,163,175,180], // 4
+      [63,88,113,138,150,163,175],   // 5
+      [25,63,100,125,138,150,163],   // 6
+      [13,50,88,113,125,138,158],    // 7
+      [3,38,75,100,118,133,150],     // 8
+      [0,25,63,88,108,125,145],      // 9
+      [0,13,53,75,100,120,138],      // 10
+      [0,8,45,63,93,113,133],        // 11
+      [0,3,38,58,83,108,125],        // 12
+      [0,0,25,50,75,100,120],        // 13
+      [0,0,13,45,70,95,113],         // 14
+      [0,0,8,38,63,88,108],          // 15
+      [0,0,3,30,58,83,100],          // 16
+      [0,0,0,25,50,75,95],           // 17
+      [0,0,0,13,45,70,88],           // 18
+      [0,0,0,8,38,63,83],            // 19
+      [0,0,0,3,30,58,75],            // 20
+      [0,0,0,0,25,50,70],            // 21
+      [0,0,0,0,13,45,63],            // 22
+      [0,0,0,0,8,38,58],             // 23
+      [0,0,0,0,3,30,50],             // 24
+      [0,0,0,0,0,25,45],             // 25
+      [0,0,0,0,0,13,38],             // 26
+      [0,0,0,0,0,8,30],              // 27
+      [0,0,0,0,0,3,25],              // 28
+      [0,0,0,0,0,0,20],              // 29
+      [0,0,0,0,0,0,13],              // 30
+      [0,0,0,0,0,0,8],               // 31
+      [0,0,0,0,0,0,3]                // 32+
+    ];
+
+    // ---------------- P500 (saison 2025) ----------------
+    const P500_ROWS = [
+      [500,500,500,500,500,500,500], // 1
+      [300,325,350,375,375,400,400], // 2
+      [250,275,300,325,350,375,375], // 3
+      [200,250,275,300,325,350,360], // 4
+      [125,175,225,275,300,325,350], // 5
+      [50,125,200,250,275,300,325],  // 6
+      [25,100,175,225,250,275,315],  // 7
+      [5,75,150,200,235,265,300],    // 8
+      [0,50,125,175,215,250,290],    // 9
+      [0,25,105,150,200,240,275],    // 10
+      [0,15,90,125,185,225,265],     // 11
+      [0,5,75,115,165,215,250],      // 12
+      [0,0,50,100,150,200,240],      // 13
+      [0,0,25,90,140,190,225],       // 14
+      [0,0,15,75,125,175,215],       // 15
+      [0,0,5,60,115,165,200],        // 16
+      [0,0,0,50,100,150,190],        // 17
+      [0,0,0,25,90,140,175],         // 18
+      [0,0,0,15,75,125,165],         // 19
+      [0,0,0,5,60,115,150],          // 20
+      [0,0,0,0,50,100,140],          // 21
+      [0,0,0,0,25,90,125],           // 22
+      [0,0,0,0,15,75,115],           // 23
+      [0,0,0,0,5,60,100],            // 24
+      [0,0,0,0,0,50,90],             // 25
+      [0,0,0,0,0,25,75],             // 26
+      [0,0,0,0,0,15,60],             // 27
+      [0,0,0,0,0,5,50],              // 28
+      [0,0,0,0,0,0,40],              // 29
+      [0,0,0,0,0,0,25],              // 30
+      [0,0,0,0,0,0,15],              // 31
+      [0,0,0,0,0,0,5]                // 32+
+    ];
+
+    // ---------------- P1000 (saison 2025) ----------------
+    const P1000_ROWS = [
+      [1000,1000,1000,1000,1000,1000,1000], // 1
+      [600,650,700,750,800,800,800],        // 2
+      [500,550,600,650,700,750,750],        // 3
+      [400,500,550,600,650,700,720],        // 4
+      [250,350,450,550,600,650,700],        // 5
+      [100,250,400,500,550,600,650],        // 6
+      [50,200,350,450,500,550,630],         // 7
+      [10,150,300,400,470,530,600],         // 8
+      [0,100,250,350,430,500,580],          // 9
+      [0,50,210,300,400,480,550],           // 10
+      [0,30,180,250,370,450,530],           // 11
+      [0,10,150,230,330,430,500],           // 12
+      [0,0,100,200,300,400,480],            // 13
+      [0,0,50,180,280,380,450],             // 14
+      [0,0,30,150,250,350,430],             // 15
+      [0,0,10,120,230,330,400],             // 16
+      [0,0,0,100,200,300,380],              // 17
+      [0,0,0,50,180,280,350],               // 18
+      [0,0,0,30,150,250,330],               // 19
+      [0,0,0,10,120,230,300],               // 20
+      [0,0,0,0,100,200,280],                // 21
+      [0,0,0,0,50,180,250],                 // 22
+      [0,0,0,0,30,150,230],                 // 23
+      [0,0,0,0,10,120,200],                 // 24
+      [0,0,0,0,0,100,180],                  // 25
+      [0,0,0,0,0,50,150],                   // 26
+      [0,0,0,0,0,30,120],                   // 27
+      [0,0,0,0,0,10,100],                   // 28
+      [0,0,0,0,0,0,80],                     // 29
+      [0,0,0,0,0,0,50],                     // 30
+      [0,0,0,0,0,0,30],                     // 31
+      [0,0,0,0,0,0,10]                      // 32+
+    ];
+
+    // ---------------- P1500 (saison 2025) ----------------
+    const P1500_ROWS = [
+      [0,0,0,0,1500,1500,1500], // 1
+      [0,0,0,0,1125,1200,1200], // 2
+      [0,0,0,0,1050,1125,1125], // 3
+      [0,0,0,0,975,1050,1080],  // 4
+      [0,0,0,0,900,975,1050],   // 5
+      [0,0,0,0,825,900,975],    // 6
+      [0,0,0,0,750,825,945],    // 7
+      [0,0,0,0,705,795,900],    // 8
+      [0,0,0,0,645,750,870],    // 9
+      [0,0,0,0,600,720,825],    // 10
+      [0,0,0,0,555,675,795],    // 11
+      [0,0,0,0,495,645,750],    // 12
+      [0,0,0,0,450,600,720],    // 13
+      [0,0,0,0,420,570,675],    // 14
+      [0,0,0,0,375,525,645],    // 15
+      [0,0,0,0,345,495,600],    // 16
+      [0,0,0,0,300,450,570],    // 17
+      [0,0,0,0,270,420,525],    // 18
+      [0,0,0,0,225,375,495],    // 19
+      [0,0,0,0,180,345,450],    // 20
+      [0,0,0,0,150,300,420],    // 21
+      [0,0,0,0,75,270,375],     // 22
+      [0,0,0,0,45,225,345],     // 23
+      [0,0,0,0,15,180,300],     // 24
+      [0,0,0,0,0,150,270],      // 25
+      [0,0,0,0,0,75,225],       // 26
+      [0,0,0,0,0,45,180],       // 27
+      [0,0,0,0,0,15,150],       // 28
+      [0,0,0,0,0,0,120],        // 29
+      [0,0,0,0,0,0,75],         // 30
+      [0,0,0,0,0,0,45],         // 31
+      [0,0,0,0,0,0,15]          // 32+
+    ];
+
+    // ---------------- P2000 (saison 2025) ----------------
+    const P2000_ROWS = [
+      [0,0,0,0,2000,2000,2000], // 1
+      [0,0,0,0,1500,1600,1600], // 2
+      [0,0,0,0,1400,1500,1500], // 3
+      [0,0,0,0,1300,1400,1440], // 4
+      [0,0,0,0,1200,1300,1400], // 5
+      [0,0,0,0,1100,1200,1300], // 6
+      [0,0,0,0,1000,1100,1260], // 7
+      [0,0,0,0,940,1060,1200],  // 8
+      [0,0,0,0,860,1000,1160],  // 9
+      [0,0,0,0,800,960,1100],   // 10
+      [0,0,0,0,740,900,1060],   // 11
+      [0,0,0,0,660,860,1000],   // 12
+      [0,0,0,0,600,800,960],    // 13
+      [0,0,0,0,560,760,900],    // 14
+      [0,0,0,0,500,700,860],    // 15
+      [0,0,0,0,460,660,800],    // 16
+      [0,0,0,0,400,600,760],    // 17
+      [0,0,0,0,360,560,700],    // 18
+      [0,0,0,0,300,500,660],    // 19
+      [0,0,0,0,240,460,600],    // 20
+      [0,0,0,0,200,400,560],    // 21
+      [0,0,0,0,100,360,500],    // 22
+      [0,0,0,0,60,300,460],     // 23
+      [0,0,0,0,20,240,400],     // 24
+      [0,0,0,0,0,200,360],      // 25
+      [0,0,0,0,0,100,300],      // 26
+      [0,0,0,0,0,60,240],       // 27
+      [0,0,0,0,0,20,200],       // 28
+      [0,0,0,0,0,0,160],        // 29
+      [0,0,0,0,0,0,100],        // 30
+      [0,0,0,0,0,0,60],         // 31
+      [0,0,0,0,0,0,20]          // 32+
+    ];
+
+    // Regroupement dans TOURNAMENTS
+    const TOURNAMENTS = {
+      P25: {
+        label: "P25",
+        columns: COLUMNS_7,
+        rows: P25_ROWS.map((pts, idx) => ({
+          label: `Rang ${idx + 1}`,
+          minRank: idx + 1,
+          maxRank: idx + 1,
+          points: pts
+        }))
+      },
+      P100: {
+        label: "P100",
+        columns: COLUMNS_7,
+        rows: P100_ROWS.map((pts, idx) => ({
+          label: `Rang ${idx + 1}`,
+          minRank: idx + 1,
+          maxRank: idx + 1,
+          points: pts
+        }))
+      },
+      P250: {
+        label: "P250",
+        columns: COLUMNS_7,
+        rows: P250_ROWS.map((pts, idx) => ({
+          label: `Rang ${idx + 1}`,
+          minRank: idx + 1,
+          maxRank: idx + 1,
+          points: pts
+        }))
+      },
+      P500: {
+        label: "P500",
+        columns: COLUMNS_7,
+        rows: P500_ROWS.map((pts, idx) => ({
+          label: `Rang ${idx + 1}`,
+          minRank: idx + 1,
+          maxRank: idx + 1,
+          points: pts
+        }))
+      },
+      P1000: {
+        label: "P1000",
+        columns: COLUMNS_7,
+        rows: P1000_ROWS.map((pts, idx) => ({
+          label: `Rang ${idx + 1}`,
+          minRank: idx + 1,
+          maxRank: idx + 1,
+          points: pts
+        }))
+      },
+      P1500: {
+        label: "P1500",
+        columns: COLUMNS_7,
+        rows: P1500_ROWS.map((pts, idx) => ({
+          label: `Rang ${idx + 1}`,
+          minRank: idx + 1,
+          maxRank: idx + 1,
+          points: pts
+        }))
+      },
+      P2000: {
+        label: "P2000",
+        columns: COLUMNS_7,
+        rows: P2000_ROWS.map((pts, idx) => ({
+          label: `Rang ${idx + 1}`,
+          minRank: idx + 1,
+          maxRank: idx + 1,
+          points: pts
+        }))
+      }
+    };
+
+    // Tranches "nombre d’équipes"
+    const TEAM_RANGES = [
+      { label: "4 – 8",  minPairs: 4,  maxPairs: 8,  reprPairs: 6,  maxRank: 8 },
+      { label: "9 – 12", minPairs: 9,  maxPairs: 12, reprPairs: 10, maxRank: 12 },
+      { label: "13 – 16",minPairs: 13, maxPairs: 16, reprPairs: 14, maxRank: 16 },
+      { label: "17 – 20",minPairs: 17, maxPairs: 20, reprPairs: 18, maxRank: 20 },
+      { label: "21 – 24",minPairs: 21, maxPairs: 24, reprPairs: 22, maxRank: 24 },
+      { label: "25 – 28",minPairs: 25, maxPairs: 28, reprPairs: 26, maxRank: 28 },
+      { label: "29+",    minPairs: 29, maxPairs: 999,reprPairs: 30, maxRank: 32 }
+    ];
+
+    function findColumnIndex(tournament, numPairs) {
+      return tournament.columns.findIndex(col => numPairs >= col.min && numPairs <= col.max);
+    }
+
+    function findRowIndexForRank(tournament, rank) {
+      return tournament.rows.findIndex(row => rank >= row.minRank && rank <= row.maxRank);
+    }
+
+    function computePoints(tournamentKey, numPairs, rank) {
+      const tournament = TOURNAMENTS[tournamentKey];
+      if (!tournament) return { points: 0, colIndex: -1, rowIndex: -1 };
+
+      const colIndex = findColumnIndex(tournament, numPairs);
+      if (colIndex === -1) return { points: 0, colIndex: -1, rowIndex: -1 };
+
+      const rowIndex = findRowIndexForRank(tournament, rank);
+      if (rowIndex === -1) return { points: 0, colIndex, rowIndex: -1 };
+
+      const row = tournament.rows[rowIndex];
+      const points = row.points[colIndex] || 0;
+      return { points, colIndex, rowIndex };
+    }
+
+    function renderTable(tournamentKey, highlightRowIndex, highlightColumnIndex) {
+      const tournament = TOURNAMENTS[tournamentKey];
+      const table = document.getElementById("pointsTable");
+      const title = document.getElementById("tableTitle");
+      const subtitle = document.getElementById("tableSubtitle");
+      const badge = document.getElementById("pairRangeBadge");
+      const strip = document.getElementById("columnHeaderStrip");
+
+      title.textContent = `Barème complet – ${tournament.label}`;
+      subtitle.textContent =
+        "Les colonnes correspondent à la taille du tableau, les lignes aux rangs finaux.";
+      strip.textContent =
+        "Répartition des points FFT par catégorie, taille de tableau et rang final.";
+
+      if (
+        typeof highlightColumnIndex === "number" &&
+        highlightColumnIndex >= 0 &&
+        tournament.columns[highlightColumnIndex]
+      ) {
+        badge.textContent = tournament.columns[highlightColumnIndex].label;
+      } else {
+        badge.textContent = "Taille du tableau";
+      }
+
+      let thead = "<thead><tr><th class='col-rank'>Rang</th>";
+      tournament.columns.forEach(col => {
+        thead += `<th>${col.label}</th>`;
+      });
+      thead += "</tr></thead>";
+
+      let tbody = "<tbody>";
+      tournament.rows.forEach((row, rowIndex) => {
+        const isHighlight = rowIndex === highlightRowIndex;
+        tbody += `<tr class="${isHighlight ? "highlight" : ""}">`;
+        tbody += `<td class="col-rank">${row.label}</td>`;
+        row.points.forEach(pts => {
+          tbody += `<td>${pts > 0 ? pts : ""}</td>`;
+        });
+        tbody += "</tr>";
+      });
+      tbody += "</tbody>";
+
+      table.innerHTML = thead + tbody;
+    }
+
+    const tournamentButtons = document.querySelectorAll(".btn-category");
+    const teamsButtonsContainer = document.getElementById("teamsButtons");
+    const rankButtonsContainer = document.getElementById("rankButtons");
+    const rankHelper = document.getElementById("rankHelper");
+
+    const pointsValueSpan = document.getElementById("pointsValue");
+    const resultDetailSpan = document.getElementById("resultDetail");
+    const summaryPill = document.getElementById("summaryPill");
+
+    let currentTournamentKey = "P100";
+    let currentTeamRangeIndex = null;
+    let currentNumPairs = null;
+    let currentRank = null;
+
+    function setActiveButton(groupElement, index) {
+      const buttons = groupElement.querySelectorAll(".btn-chip");
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle("active", i === index);
+      });
+    }
+
+    function buildTeamsButtons() {
+      teamsButtonsContainer.innerHTML = "";
+      TEAM_RANGES.forEach((range, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-chip btn-teams";
+        btn.dataset.index = index.toString();
+        btn.textContent = range.label;
+
+        btn.addEventListener("click", () => {
+          currentTeamRangeIndex = index;
+          currentNumPairs = range.reprPairs;
+          currentRank = null;
+
+          setActiveButton(teamsButtonsContainer, index);
+          buildRankButtons(range.maxRank);
+
+          rankHelper.textContent =
+            `Sélectionne ton rang final entre 1 et ${range.maxRank}.`;
+
+          updateCalculator();
+        });
+
+        teamsButtonsContainer.appendChild(btn);
+      });
+    }
+
+    function buildRankButtons(maxRank) {
+      rankButtonsContainer.innerHTML = "";
+      if (!maxRank || maxRank < 1) {
+        rankHelper.textContent =
+          "Sélectionne d’abord le nombre d’équipes pour voir les rangs possibles.";
+        return;
+      }
+
+      for (let i = 1; i <= maxRank; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-chip btn-rank";
+        btn.dataset.rank = i.toString();
+        btn.textContent = i.toString();
+
+        btn.addEventListener("click", () => {
+          currentRank = i;
+          setActiveButton(rankButtonsContainer, i - 1);
+          updateCalculator();
+        });
+
+        rankButtonsContainer.appendChild(btn);
+      }
+    }
+
+    tournamentButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const newKey = btn.dataset.tournament;
+        if (newKey === currentTournamentKey) return;
+
+        currentTournamentKey = newKey;
+
+        tournamentButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        updateCalculator();
+      });
+    });
+
+    function resetResultDisplay(message = "Complète les 3 étapes pour afficher le résultat.") {
+      pointsValueSpan.textContent = "0";
+      resultDetailSpan.textContent = message;
+      summaryPill.textContent = "–";
+      renderTable(currentTournamentKey, -1, -1);
+    }
+
+    function updateCalculator() {
+      if (
+        !currentTournamentKey ||
+        currentNumPairs === null ||
+        currentRank === null
+      ) {
+        resetResultDisplay(
+          "Choisis un tournoi, une tranche d’équipes puis ton rang final."
+        );
+        return;
+      }
+
+      const tournament = TOURNAMENTS[currentTournamentKey];
+      const { points, colIndex, rowIndex } = computePoints(
+        currentTournamentKey,
+        currentNumPairs,
+        currentRank
+      );
+
+      const colLabel =
+        colIndex >= 0 && tournament.columns[colIndex]
+          ? tournament.columns[colIndex].label
+          : "hors barème";
+      const rowLabel =
+        rowIndex >= 0 && tournament.rows[rowIndex]
+          ? tournament.rows[rowIndex].label
+          : `Rang ${currentRank}`;
+
+      pointsValueSpan.textContent = points.toString();
+      resultDetailSpan.textContent =
+        `Tournoi ${tournament.label} • ${colLabel} • ${rowLabel} (rang ${currentRank}).`;
+
+      summaryPill.textContent = `${tournament.label} • ${colLabel}`;
+
+      renderTable(currentTournamentKey, rowIndex, colIndex);
+    }
+
+    // Initialisation
+    buildTeamsButtons();
+    buildRankButtons(null);
+    resetResultDisplay();
+  </script>
+</body>
+</html>
+
+
+
